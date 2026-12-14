@@ -14,13 +14,68 @@ const createHotel = async (hotel) => {
     return result.rows[0];
 };
 
-const getAllHotels = async () => {
-    const result = await pool.query(
-        "SELECT * FROM hotels ORDER BY id DESC"
+
+const getAllHotels = async (filters = {}) => {
+    const {
+        search,
+        minPrice,
+        maxPrice,
+        page = 1,
+        limit = 10
+    } = filters;
+
+    const conditions = [];
+    const values = [];
+
+    if (search) {
+        values.push(`%${search}%`);
+        conditions.push(`title ILIKE $${values.length}`);
+    }
+
+    if (minPrice !== undefined) {
+        values.push(minPrice);
+        conditions.push(`price >= $${values.length}`);
+    }
+
+    if (maxPrice !== undefined) {
+        values.push(maxPrice);
+        conditions.push(`price <= $${values.length}`);
+    }
+
+    const whereClause = conditions.length
+        ? `WHERE ${conditions.join(" AND ")}`
+        : "";
+
+    const offset = (page - 1) * limit;
+
+    const countResult = await pool.query(
+        `SELECT COUNT(*) FROM hotels ${whereClause}`,
+        values
     );
 
-    return result.rows;
+    const paginationValues = [...values, limit, offset];
+
+
+    const result = await pool.query(
+        `SELECT * FROM hotels
+         ${whereClause}
+         ORDER BY id DESC
+         LIMIT $${values.length + 1}
+         OFFSET $${values.length + 2}`,
+        paginationValues
+    );
+
+    return {
+        hotels: result.rows,
+        total: Number(countResult.rows[0].count),
+        page,
+        limit,
+        totalPages: Math.ceil(
+            Number(countResult.rows[0].count) / limit
+        )
+    };
 };
+
 
 const getHotelById = async (id) => {
     const result = await pool.query(
