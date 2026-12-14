@@ -1,25 +1,102 @@
-
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const router = express.Router();
 
-const Hotel = require("../models/hotel");
-router.post("/", async (req, res) => {
+const Hotel = require("../models/Hotel");
+const upload = require("../middleware/upload");
+
+
+const deleteUploadedImage = (req) => {
+    if (req.file) {
+        const imagePath = path.join(
+            __dirname,
+            "..",
+            req.file.path
+        );
+
+        fs.unlink(imagePath, (error) => {
+            if (error) {
+                console.error("Image cleanup failed:", error);
+            } else {
+                console.log("Unused image deleted successfully");
+            }
+        });
+    }
+};
+
+
+router.post("/", upload.single("image"), async (req, res) => {
     try {
-        const hotel = await Hotel.createHotel(req.body);
-        res.status(201).json({
+        const {title,description,latitude,longitude,price} = req.body;
+
+        if (!title?.trim() || !description?.trim() ||latitude === undefined ||longitude === undefined || price === undefined) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            });
+        }
+        const lat = Number(latitude);
+        const lng = Number(longitude);
+        const hotelPrice = Number(price);
+
+        if (!Number.isFinite(lat) ||lat < -90 || lat > 90) {
+            return res.status(400).json({
+                success: false,
+                message: "Latitude must be between -90 and 90"
+            });
+        }
+        if ( !Number.isFinite(lng) || lng < -180 ||lng > 180
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Longitude must be between -180 and 180"
+            });
+        }
+
+        if (!Number.isFinite(hotelPrice) || hotelPrice <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Price must be greater than zero"
+            });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Hotel image is required"
+            });
+        }
+
+        const hotelData = {
+            image: `/uploads/${req.file.filename}`,
+            title: title.trim(),
+            description: description.trim(),
+            latitude: lat,
+            longitude: lng,
+            price: hotelPrice
+        };
+
+        const hotel = await Hotel.createHotel(hotelData);
+
+        return res.status(201).json({
             success: true,
             message: "Hotel created successfully",
             data: hotel
         });
-    } 
-    catch (error) {
+
+    } catch (error) {
+        deleteUploadedImage(req);
         console.error(error);
-        res.status(500).json({
+
+        return res.status(500).json({
             success: false,
             message: "Failed to create hotel"
         });
     }
 });
+
+
 
 router.get("/", async (req, res) => {
     try {
@@ -65,25 +142,31 @@ router.get("/:id", async (req, res) => {
     }
 });
 
-router.put("/:id", async (req, res) => {
+
+router.put("/:id", upload.single("image"), async (req, res) => {
     try {
         const { id } = req.params;
 
-        const hotel = await Hotel.updateHotel(id, req.body);
+        const existingHotel = await Hotel.getHotelById(id);
 
-        if (!hotel) {
+        if (!existingHotel) {
             return res.status(404).json({
                 success: false,
                 message: "Hotel not found"
             });
         }
-
+        const hotelData = {
+            ...req.body,
+            image: req.file
+                ? `/uploads/${req.file.filename}`
+                : existingHotel.image
+        };
+        const updatedHotel = await Hotel.updateHotel(id, hotelData);
         res.status(200).json({
             success: true,
             message: "Hotel updated successfully",
-            data: hotel
+            data: updatedHotel
         });
-
     } catch (error) {
         console.error(error);
 
@@ -99,6 +182,7 @@ router.delete("/:id", async (req, res) => {
         const { id } = req.params;
 
         const hotel = await Hotel.deleteHotel(id);
+        deleteUploadedImage(req);
 
         if (!hotel) {
             return res.status(404).json({
