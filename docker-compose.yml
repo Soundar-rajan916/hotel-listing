@@ -10,6 +10,8 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-hotel_booking}"]
       interval: 5s
@@ -34,6 +36,8 @@ services:
       - "5000:5000"
     volumes:
       - uploads_data:/app/uploads
+    networks:
+      - app-network
 
   frontend:
     build:
@@ -43,6 +47,12 @@ services:
       - backend
     ports:
       - "5173:80"
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
 
 volumes:
   pgdata:
