@@ -93,6 +93,7 @@ const initialState = {
   submitting: false,
   deletingId: null,
   error: null,
+  successMessage: null,
   total: 0,
   page: 1,
   limit: ITEMS_PER_PAGE,
@@ -108,6 +109,9 @@ const hotelSlice = createSlice({
     },
     clearHotelError: (state) => {
       state.error = null;
+    },
+    clearSuccessMessage: (state) => {
+      state.successMessage = null;
     },
   },
   extraReducers: (builder) => {
@@ -190,6 +194,8 @@ const hotelSlice = createSlice({
       })
       .addCase(deleteHotel.fulfilled, (state, action) => {
         state.deletingId = null;
+        state.successMessage =
+          action.payload.message || "Hotel deleted successfully.";
         const deletedId = action.payload.id;
         state.hotels = state.hotels.filter(
           (hotel) => String(hotel.id) !== String(deletedId)
@@ -209,5 +215,9 @@ const hotelSlice = createSlice({
   },
 });
 
-export const { clearSelectedHotel, clearHotelError } = hotelSlice.actions;
+export const {
+  clearSelectedHotel,
+  clearHotelError,
+  clearSuccessMessage,
+} = hotelSlice.actions;
 export default hotelSlice.reducer;

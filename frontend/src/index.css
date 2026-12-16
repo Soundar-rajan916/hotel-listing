@@ -452,7 +452,8 @@ textarea {
 .hotel-card-image {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
 }
 
 .hotel-price-badge {
@@ -805,7 +806,8 @@ textarea {
 .details-hero-image {
   width: 100%;
   height: 260px;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   background-color: var(--bg-muted);
 }
 
@@ -959,6 +961,59 @@ textarea {
   display: flex;
   justify-content: flex-end;
   gap: 0.65rem;
+}
+
+/* Success Popup */
+.success-popup {
+  position: fixed;
+  top: 4.75rem;
+  right: 1.25rem;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid #16a34a;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.9rem;
+  font-weight: 500;
+  max-width: 360px;
+}
+
+.success-popup-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background-color: #dcfce7;
+  color: #15803d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.success-popup-text {
+  flex: 1;
+}
+
+.success-popup-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+
+.success-popup-close:hover {
+  color: var(--text-primary);
 }
 
 /* Responsive Breakpoints */

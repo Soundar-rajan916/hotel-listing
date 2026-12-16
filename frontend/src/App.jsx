@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import SuccessPopup from "./components/SuccessPopup";
 import AddHotel from "./pages/AddHotel";
 import EditHotel from "./pages/EditHotel";
 import HotelDetails from "./pages/HotelDetails";
@@ -25,6 +26,7 @@ function App() {
           <span>Contact: 9876543210</span>
         </div>
       </footer>
+      <SuccessPopup />
     </div>
   );
 }
