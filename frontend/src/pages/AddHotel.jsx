@@ -26,7 +26,7 @@ function AddHotel() {
   return (
     <>
       <Helmet>
-        <title>Add New Hotel | StayVault</title>
+        <title>Add New Hotel | Hotel Listing</title>
         <meta
           name="description"
           content="Add a new hotel property with image upload, description, coordinates, and nightly rate."

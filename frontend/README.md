@@ -1,6 +1,6 @@
-# StayVault Frontend
+# Hotel Listing Frontend
 
-Frontend for the StayVault hotel listing app, built with React, Vite, Redux Toolkit, React Router, Axios, and Leaflet.
+Frontend for the Hotel Listing app, built with React, Vite, Redux Toolkit, React Router, Axios, and Leaflet.
 
 ## Features
 - Browse hotels with pagination, search by title, and min/max price filtering

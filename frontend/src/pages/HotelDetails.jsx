@@ -82,8 +82,8 @@ function HotelDetails() {
       <Helmet>
         <title>
           {selectedHotel?.title
-            ? `${selectedHotel.title} | StayVault`
-            : "Hotel Details | StayVault"}
+            ? `${selectedHotel.title} | Hotel Listing`
+            : "Hotel Details | Hotel Listing"}
         </title>
         <meta
           name="description"
@@ -95,21 +95,22 @@ function HotelDetails() {
         />
       </Helmet>
 
-      <Link to="/" className="back-link">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          aria-hidden="true"
-        >
-          <line x1="19" y1="12" x2="5" y2="12" />
-          <polyline points="12 19 5 12 12 5" />
-        </svg>
-        <span>Back</span>
-      </Link>
+      <div className="details-page-container">
+        <Link to="/" className="back-link">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            aria-hidden="true"
+          >
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          <span>Back</span>
+        </Link>
 
       {loading ? (
         <Loading message="Loading hotel details..." />
@@ -245,6 +246,7 @@ function HotelDetails() {
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmOpen(false)}
       />
+      </div>
     </>
   );
 }

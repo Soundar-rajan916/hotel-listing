@@ -19,6 +19,12 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <span>Hotel Listing &copy; {new Date().getFullYear()}</span>
+          <span>Contact: 9876543210</span>
+        </div>
+      </footer>
     </div>
   );
 }

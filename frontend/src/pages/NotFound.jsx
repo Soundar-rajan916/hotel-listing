@@ -5,7 +5,7 @@ function NotFound() {
   return (
     <>
       <Helmet>
-        <title>Page Not Found | StayVault</title>
+        <title>Page Not Found | Hotel Listing</title>
         <meta
           name="description"
           content="The page you requested could not be found."

@@ -119,107 +119,111 @@ function HotelList() {
   return (
     <>
       <Helmet>
-        <title>Hotels Directory | StayVault</title>
+        <title>Hotels Directory | Hotel Listing</title>
         <meta
           name="description"
           content="Browse, search, filter, and manage hotel properties with real-time pricing, descriptions, and location maps."
         />
       </Helmet>
 
-      <section className="page-header">
-        <div>
-          <h1 className="page-title">Hotel Directory</h1>
-          <p className="page-subtitle">
-            Manage properties, pricing, and locations in one place.
-          </p>
-        </div>
-        {!loading && !error && (
-          <div className="results-summary">
-            Showing {hotels.length} of {total} {total === 1 ? "hotel" : "hotels"}
-          </div>
-        )}
-      </section>
+      <div className="directory-layout">
+        <aside className="toolbar-card" aria-label="Search and price filters">
+          <SearchBar
+            value={searchText}
+            onChange={handleSearchChange}
+            onClear={handleClearSearch}
+          />
+          <PriceFilter
+            key={`${minPrice}-${maxPrice}`}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            onApply={handleApplyPriceFilter}
+            onClear={handleClearPriceFilter}
+          />
+        </aside>
 
-      <section className="toolbar-card" aria-label="Search and price filters">
-        <SearchBar
-          value={searchText}
-          onChange={handleSearchChange}
-          onClear={handleClearSearch}
-        />
-        <PriceFilter
-          key={`${minPrice}-${maxPrice}`}
-          minPrice={minPrice}
-          maxPrice={maxPrice}
-          onApply={handleApplyPriceFilter}
-          onClear={handleClearPriceFilter}
-        />
-      </section>
+        <div className="directory-results">
+          <section className="page-header">
+            <div>
+              <h1 className="page-title">Hotel Directory</h1>
+              <p className="page-subtitle">
+                Manage properties, pricing, and locations in one place.
+              </p>
+            </div>
+            {!loading && !error && (
+              <div className="results-summary">
+                Showing {hotels.length} of {total} {total === 1 ? "hotel" : "hotels"}
+              </div>
+            )}
+          </section>
 
-      {error && hotels.length > 0 && (
-        <div className="inline-alert inline-alert-error" role="alert">
-          {error}
-        </div>
-      )}
+          {error && hotels.length > 0 && (
+            <div className="inline-alert inline-alert-error" role="alert">
+              {error}
+            </div>
+          )}
 
-      {loading ? (
-        <Loading message="Fetching hotels..." />
-      ) : error && hotels.length === 0 ? (
-        <div className="state-card state-card-error" role="alert">
-          <h2 className="state-title">Unable to Load Hotels</h2>
-          <p className="state-message">{error}</p>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => reloadHotels(currentPage)}
-          >
-            Try Again
-          </button>
-        </div>
-      ) : hotels.length === 0 ? (
-        <div className="state-card">
-          <h2 className="state-title">
-            {hasActiveFilters ? "No matching hotels found" : "No hotels yet"}
-          </h2>
-          <p className="state-message">
-            {hasActiveFilters
-              ? "Try adjusting your search keywords or clearing the price range filter."
-              : "Get started by adding your first hotel property to the directory."}
-          </p>
-          {hasActiveFilters ? (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleClearAllFilters}
-            >
-              Reset All Filters
-            </button>
+          {loading ? (
+            <Loading message="Fetching hotels..." />
+          ) : error && hotels.length === 0 ? (
+            <div className="state-card state-card-error" role="alert">
+              <h2 className="state-title">Unable to Load Hotels</h2>
+              <p className="state-message">{error}</p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => reloadHotels(currentPage)}
+              >
+                Try Again
+              </button>
+            </div>
+          ) : hotels.length === 0 ? (
+            <div className="state-card">
+              <h2 className="state-title">
+                {hasActiveFilters ? "No matching hotels found" : "No hotels yet"}
+              </h2>
+              <p className="state-message">
+                {hasActiveFilters
+                  ? "Try adjusting your search keywords or clearing the price range filter."
+                  : "Get started by adding your first hotel property to the directory."}
+              </p>
+              {hasActiveFilters ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleClearAllFilters}
+                >
+                  Reset All Filters
+                </button>
+              ) : (
+                <Link to="/hotels/new" className="btn btn-primary">
+                  + Add Your First Hotel
+                </Link>
+              )}
+            </div>
           ) : (
-            <Link to="/hotels/new" className="btn btn-primary">
-              + Add Your First Hotel
-            </Link>
+            <>
+              <div className="hotels-grid">
+                {hotels.map((hotel) => (
+                  <HotelCard
+                    key={hotel.id}
+                    hotel={hotel}
+                    onDeleteClick={setHotelToDelete}
+                    isDeleting={String(deletingId) === String(hotel.id)}
+                  />
+                ))}
+              </div>
+
+              <Pagination
+                currentPage={page || currentPage}
+                totalPages={totalPages}
+                totalItems={total}
+                onPageChange={handlePageChange}
+              />
+            </>
           )}
         </div>
-      ) : (
-        <>
-          <div className="hotels-grid">
-            {hotels.map((hotel) => (
-              <HotelCard
-                key={hotel.id}
-                hotel={hotel}
-                onDeleteClick={setHotelToDelete}
-                isDeleting={String(deletingId) === String(hotel.id)}
-              />
-            ))}
-          </div>
-
-          <Pagination
-            currentPage={page || currentPage}
-            totalPages={totalPages}
-            totalItems={total}
-            onPageChange={handlePageChange}
-          />
-        </>
-      )}
+      </div>
 
       <ConfirmDelete
         isOpen={Boolean(hotelToDelete)}

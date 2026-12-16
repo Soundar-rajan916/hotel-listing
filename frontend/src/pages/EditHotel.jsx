@@ -42,8 +42,8 @@ function EditHotel() {
       <Helmet>
         <title>
           {selectedHotel?.title
-            ? `Edit ${selectedHotel.title} | StayVault`
-            : "Edit Hotel | StayVault"}
+            ? `Edit ${selectedHotel.title} | Hotel Listing`
+            : "Edit Hotel | Hotel Listing"}
         </title>
         <meta
           name="description"

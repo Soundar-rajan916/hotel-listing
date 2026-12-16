@@ -11,9 +11,9 @@ function Navbar() {
       <div className="navbar-inner">
         <Link to="/" className="navbar-brand" onClick={closeMenu}>
           <span className="brand-mark" aria-hidden="true">
-            S
+            H
           </span>
-          <span>StayVault</span>
+          <span>Hotel Listing</span>
         </Link>
         <button
           type="button"

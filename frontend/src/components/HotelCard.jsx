@@ -1,15 +1,24 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FALLBACK_HOTEL_IMAGE, getHotelImageUrl } from "../services/hotelApi";
 
 function HotelCard({ hotel, onDeleteClick, isDeleting = false }) {
+  const navigate = useNavigate();
+
   const formattedPrice = Number.isFinite(Number(hotel.price))
     ? Number(hotel.price).toLocaleString("en-IN", {
         maximumFractionDigits: 2,
       })
     : hotel.price;
 
+  const handleCardClick = (event) => {
+    if (event.target.closest("a, button")) {
+      return;
+    }
+    navigate(`/hotels/${hotel.id}`);
+  };
+
   return (
-    <article className="hotel-card">
+    <article className="hotel-card" onClick={handleCardClick}>
       <div className="hotel-card-media">
         <img
           src={getHotelImageUrl(hotel.image)}
